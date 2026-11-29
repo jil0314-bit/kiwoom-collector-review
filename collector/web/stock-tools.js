@@ -596,7 +596,7 @@ function chartVolumeProfile(bars, count = 15) {
 }
 
 const chartProfileColors = ['#a16207','#7c3aed','#0f766e'];
-const chartProfileFills = ['rgba(202,138,4,.22)','rgba(124,58,237,.17)','rgba(15,118,110,.17)'];
+const chartProfileFills = ['rgba(202,138,4,.242)','rgba(124,58,237,.187)','rgba(15,118,110,.187)'];
 function paintChartVolumeProfile(ctx, profile, left, right, y, top, count) {
   ctx.save();
   ctx.font='11px "Malgun Gothic", sans-serif';ctx.textAlign='left';ctx.fillStyle='#64748b';
@@ -608,9 +608,9 @@ function paintChartVolumeProfile(ctx, profile, left, right, y, top, count) {
   for (const bin of profile.bins) {
     if (!bin.volume) continue;
     const rank=leaders.indexOf(bin),width=(right-left)*bin.volume/max;
-    ctx.fillStyle=rank>=0?chartProfileFills[rank]:'rgba(100,116,139,.09)';
-    // Every band ends at the latest displayed candle edge. Width still encodes volume.
-    ctx.fillRect(right-width, y(bin.high), width, Math.max(1,y(bin.low)-y(bin.high)-1));
+    ctx.fillStyle=rank>=0?chartProfileFills[rank]:'rgba(100,116,139,.099)';
+    // All bands start at the left; the largest reaches the latest candle edge.
+    ctx.fillRect(left, y(bin.high), width, Math.max(1,y(bin.low)-y(bin.high)-1));
   }
   ctx.fillStyle='#705310';
   const range=chartPriceFormat.format(peak.low)+'~'+chartPriceFormat.format(peak.high);

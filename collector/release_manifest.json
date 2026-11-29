@@ -91,7 +91,7 @@
     "web/stock-search-add.css": "b97539040b18cd447ecd707869bb758acd514740046ee6ab2f862ff848d130d3",
     "web/stock-search-add.js": "2a6f527d842eada902a23583e66075065c241742466a746255d8494ee168974d",
     "web/stock-tools.css": "63d6474ccfb3750d50c4177864c63392f639f2f63bc194c7391e6da281bf9eb3",
-    "web/stock-tools.js": "4bf9557a434989334d7aa41ce7ed6168104ef81e177f8ea0613c7dddbdf1e8f4",
+    "web/stock-tools.js": "8aa262e35555acd89af3027268b3b994e8412acf6345ff89ab87a4a425e49101",
     "web/style.css": "e7fe367c3efbff1a26408f04f7ce80587b662242ef35f1d68653228c6da89a5f",
     "web/themes.css": "498befd1bf83d29a1a0479a3198de2b9cad508be7feae9f1b86702f94b8011a9",
     "web/themes.html": "de8cc18f29b793965c0161f713079033bb9c17446b9fefc30decc804ee8946cc",
@@ -106,7 +106,7 @@
     "공유사용방법.txt": "7146c53325a91095df514445e5040b6a5eaf91a27b3f317f457c4b8b57f73a90",
     "공유수집기시작.cmd": "3f0c4c2d6c3914397fbf989af7fe39f5273fed0a3024ad10a8bc792d7795ae25",
     "market_index.py": "4e6cdee3f6d8e8e079f2dfd1689e6e8d3a7f3692b8000dd711a83aa059b37557",
-    "test_chart_profile_ui.cjs": "0756d79c4509872cdc5e29da9118f4a2e556826f7d19df91371e5fef5d5f1625",
-    "docs/chart_profile_20261129.md": "e70a514f7df00743589e35f71d2ae165ff98bb034ab05e08b3aa132c6af10bf9"
+    "test_chart_profile_ui.cjs": "c4e89f079b18b7e319223ff54449e878400033b876ddcc2bedb829edfdd34a06",
+    "docs/chart_profile_20261129.md": "bb5400fc81cb31909005f4d03f28310d0a88a2464ac4d2044956029d0307506b"
   }
 }

@@ -46,10 +46,10 @@ const frames=['minute','minute3','minute5','day','week','month'];
     return {rects,left:g.left,right:g.right};
    });
    assert.equal(bands.rects.length,15);
-   for(const b of bands.rects)assert.ok(Math.abs(b.x+b.w-bands.right)<1e-8,'all bands reach latest displayed edge');
-   assert.ok(bands.rects.some(b=>Math.abs(b.x-bands.left)<1e-8),'largest band spans full chart width');
+   for(const b of bands.rects)assert.ok(Math.abs(b.x-bands.left)<1e-8 && b.w>0 && b.x+b.w<=bands.right+1e-8,'all bands extend right from the left edge');
+   assert.ok(bands.rects.some(b=>Math.abs(b.x+b.w-bands.right)<1e-8),'largest band spans full chart width');
    assert.equal(new Set(bands.rects.map(b=>b.color)).size,4,'three rank colors and neutral gray');
-   for(const color of ['rgba(202,138,4,.22)','rgba(124,58,237,.17)','rgba(15,118,110,.17)'])assert.equal(bands.rects.filter(b=>b.color===color).length,1);
+   for(const color of ['rgba(202,138,4,.242)','rgba(124,58,237,.187)','rgba(15,118,110,.187)'])assert.equal(bands.rects.filter(b=>b.color===color).length,1);
    await canvas.scrollIntoViewIfNeeded();const box=await canvas.boundingBox();
    const target=await page.evaluate(()=>{const g=fixtureGeometry();return {x:g.x(20),y:(g.top+g.priceBottom)/2};});
    const before=requests;await page.mouse.move(box.x+target.x,box.y+target.y);await page.waitForTimeout(45);
@@ -74,7 +74,8 @@ const frames=['minute','minute3','minute5','day','week','month'];
   });
   assert.equal(math.flat.total,125);assert.equal(math.flat.bins.length,1);assert.equal(math.split.bins[0].volume,50);assert.equal(math.split.bins[1].volume,100);assert.equal(math.invalid,null);
   assert.deepEqual(math.rects.map(b=>b.w),[50,100,25,75]);
-  assert.deepEqual(math.rects.map(b=>b.color),['rgba(15,118,110,.17)','rgba(202,138,4,.22)','rgba(100,116,139,.09)','rgba(124,58,237,.17)']);
+  assert.deepEqual(math.rects.map(b=>b.x),[0,0,0,0]);
+  assert.deepEqual(math.rects.map(b=>b.color),['rgba(15,118,110,.187)','rgba(202,138,4,.242)','rgba(100,116,139,.099)','rgba(124,58,237,.187)']);
   await page.locator('#chart-volume-profile').uncheck();assert.equal(await page.evaluate(()=>fixtureGeometry().profile),null);
   await page.locator('#chart-volume-profile').check();
   // Snapshot must invalidate on in-place data edits as well as newly fetched arrays.
@@ -97,9 +98,9 @@ const frames=['minute','minute3','minute5','day','week','month'];
   await page.mouse.click(drawingBox.x+coords.a,drawingBox.y+coords.y);await page.waitForTimeout(40);
   assert.equal(await page.evaluate(key=>(JSON.parse(localStorage.getItem(key))||[]).length,drawingKey),0);
   await page.getByRole('button',{name:'봉 선택·확대',exact:true}).click();
-  await page.evaluate(()=>{const g=fixtureGeometry(),bar=g.bars[0],canvas=document.querySelector('canvas'),box=document.querySelector('.chart-tooltip');positionChartHover(box,canvas,g,bar,undefined,g.top+20);});
-  assert.match(await page.locator('.chart-tooltip:visible').textContent(),/비교 봉 없음/);
-  assert.equal(await page.locator('.chart-tooltip:visible .hover-grid small').first().textContent(),'—');
+  const missingBaseline=await page.evaluate(()=>{const g=fixtureGeometry(),bar=g.bars[0],canvas=document.querySelector('canvas'),box=document.querySelector('.chart-tooltip');positionChartHover(box,canvas,g,bar,undefined,g.top+20);return {text:box.textContent,rate:box.querySelector('.hover-grid small').textContent};});
+  assert.match(missingBaseline.text,/비교 봉 없음/);
+  assert.equal(missingBaseline.rate,'—');
   if(pagePath==='/'){
    const timing=await page.evaluate(()=>{
     const canvas=document.querySelector('#chart'),count=120;
