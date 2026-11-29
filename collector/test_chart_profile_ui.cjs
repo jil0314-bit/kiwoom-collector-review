@@ -62,6 +62,16 @@ const frames=['minute','minute3','minute5','day','week','month'];
    assert.equal(await tooltip.locator('.hover-grid small.change-up').first().evaluate(e=>getComputedStyle(e).color),'rgb(230, 0, 18)');
    await page.mouse.move(box.x+target.x+await page.evaluate(()=>fixtureGeometry().step),box.y+target.y+5);await page.waitForTimeout(40);
    assert.match((await tooltip.locator('.hover-grid>div').allTextContents())[3],/종가110\+22\.22%/);
+   const stable=await page.evaluate(type=>{
+    const legend=document.querySelector('#legend,#flow-legend,#rank-legend'),first=legend.firstElementChild;
+    const old=fixtureRecord(),next={...old,bars:[{...old.bars[0],ts:'1900-01-01',volume:0},...old.bars.map(b=>({...b}))]};
+    if(type==='classic'){prepareChartRecord(next,old);record=next;selectMinute(selected+1,true);}
+    else if(type==='flow')flowChart=next;else rankRecord=next;
+    fixturePaint();fixturePaint();
+    return {legendKept:first===legend.firstElementChild,text:document.querySelector('.chart-tooltip:not([hidden])')?.textContent};
+   },type);
+   assert.equal(stable.legendKept,true,'unchanged legend stays attached');
+   assert.match(stable.text||'',/종가110\+22\.22%/,'hover follows timestamp through refreshed bar arrays');
    assert.equal(requests,before,'hover/profile never fetches data');
   }
   const math=await page.evaluate(()=>{

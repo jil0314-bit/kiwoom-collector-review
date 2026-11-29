@@ -142,10 +142,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(bottom&&!bottom.children.length)bottom.remove();
   }
   // Match list scrollports to the independent chart panel, never to the viewport.
-  const workspace=document.querySelector('.rank-workspace,.investor-workspace,.th-workspace');
+  const workspace=document.querySelector('.workspace,.rank-workspace,.investor-workspace,.th-workspace');
   if(!workspace)return;
   const chart=workspace.querySelector('.rank-chart,.flow-chart-panel')||workspace.querySelector(':scope > article');
-  const list=workspace.querySelector('.rank-list,.flow-panels,.th-list');
+  const list=workspace.querySelector(':scope > aside,.rank-list,.flow-panels,.th-list');
   if(!chart||!list)return;
   let scheduled=false;
   const fit=()=>{
@@ -265,7 +265,11 @@ function bindChartExports(readChart, reload, redraw) {
   const png = document.getElementById('chart-export-png');
   const refresh = document.getElementById('chart-reload');
   refresh.onclick = reload;
-  document.getElementById('chart-volume-profile')?.addEventListener('change', redraw);
+  document.getElementById('chart-volume-profile')?.addEventListener('change', () => {
+    const chart=readChart(),legend=chart.canvas.closest('article,.flow-chart-panel')?.querySelector('.legend,.chart-legend');
+    if(legend)drawChartLegend(legend,chart.record?chartPeriods(chart.record.frame):[]);
+    redraw();
+  });
   document.addEventListener('DOMContentLoaded', () => mountChartDrawing(readChart, redraw), {once:true});
   function download(url, name) {
     const link = document.createElement('a');
@@ -899,19 +903,43 @@ function bindChartInspection(canvas, geometry, redraw, zoom, resetZoom) {
   return {paint, clear, dragging:() => !!drag};
 }
 
+const chartLegendSignatures=new WeakMap();
 function drawChartLegend(legend, periods) {
+  const profile=periods.length>0 && document.getElementById('chart-volume-profile')?.checked !== false;
+  const signature=periods.join(',')+'|'+profile;
+  if(chartLegendSignatures.get(legend)===signature&&legend.children.length===periods.length+(profile?3:0))return;
+  chartLegendSignatures.set(legend,signature);
   legend.replaceChildren(...periods.map(n=>{
     const label=document.createElement('span');
     label.textContent=n+'선';label.style.color=chartAverageColors[n];
     if([20,60].includes(n))label.style.fontWeight='bold';
     return label;
   }));
-  if(periods.length && document.getElementById('chart-volume-profile')?.checked !== false){
+  if(profile){
     chartProfileColors.forEach((color,i)=>{
       const label=document.createElement('span');label.textContent='매물대 '+(i+1)+'위';label.style.color=color;
       label.title='표시 구간의 추정 거래량 순위 · 나머지 구간은 회색';legend.append(label);
     });
   }
+}
+
+// Keep unchanged rows (including memo controls) attached during periodic refresh.
+const collectorRowSignatures=new WeakMap();
+function collectorReconcileRows(container, candidates){
+  const keyed=rows=>{const counts=new Map();return rows.map((row,i)=>{
+    const base=row.dataset.stockCode||'heading:'+i+':'+row.textContent,n=counts.get(base)||0;
+    counts.set(base,n+1);return [base+'|'+n,row];
+  });};
+  const old=new Map(keyed(Array.from(container.children)));
+  const next=keyed(candidates).map(([key,row])=>{
+    const previous=old.get(key),signature=row.outerHTML;
+    if(previous&&collectorRowSignatures.get(previous)===signature)return previous;
+    collectorRowSignatures.set(row,signature);return row;
+  });
+  const keep=new Set(next);
+  for(const row of Array.from(container.children))if(!keep.has(row))row.remove();
+  next.forEach((row,i)=>{if(container.children[i]!==row)container.insertBefore(row,container.children[i]||null);});
+  window.collectorDecorateMemos?.();
 }
 
 (() => {
@@ -1124,6 +1152,7 @@ function drawChartLegend(legend, periods) {
       line.querySelector('.collector-memo-toggle').classList.toggle('has-note',!!note);
     }
   }
+  window.collectorDecorateMemos=decorate;
   let signature='';
   async function refresh(force=false){
     decorate();const codes=[...new Set(rows().map(x=>x.row.dataset.stockCode||x.row.dataset.code))].sort();
@@ -1163,6 +1192,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const extras=[...main.querySelectorAll(':scope > .cards,:scope > .notice,:scope > p.muted,:scope > p:not([id]),:scope > .rec-overview')];
   if(extras.length){const details=document.createElement('details'),summary=document.createElement('summary');details.className='collector-collection-details';summary.textContent='수집 현황·조건 펼치기';details.append(summary);extras[0].before(details);extras.forEach(e=>details.append(e));}
   const volume=document.querySelector('#volume-summary');if(volume){const d=document.createElement('details'),s=document.createElement('summary');d.className='collector-collection-details';s.textContent='첫 편입 이후 가격 흐름';volume.before(d);d.append(s,volume);}
+  const inlineMemo=document.querySelector('#inline-memo');
+  if(inlineMemo){const d=document.createElement('details'),s=document.createElement('summary');d.className='stock-memo-panel';s.textContent='상승 사유·뉴스·공시 / 개인 메모';inlineMemo.before(d);d.append(s,inlineMemo);}
   const notice=document.querySelector('#rank-notice');
   if(notice){const d=document.createElement('details'),s=document.createElement('summary'),canvas=document.querySelector('#rank-canvas');d.className='collector-collection-details';s.textContent='차트 데이터 기준·상태';(canvas.closest('.chart-drawing-layout')||canvas).after(d);d.append(s,notice);}
   const canvas=main.querySelector('canvas');if(!canvas)return;

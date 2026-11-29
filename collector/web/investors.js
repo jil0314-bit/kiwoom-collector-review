@@ -230,7 +230,7 @@ function paintFlow() {
   flowChartGeometry=null;
   flowButtons(!!flowPick,!!bars.length);
   $('zoom-reset').disabled=!flowZoom;
-  $('flow-legend').replaceChildren();
+  if(!bars.length)drawChartLegend($('flow-legend'),[]);
   if (!bars.length) {flowInspection.paint(ctx, null);ctx.fillStyle='#777';ctx.font='14px sans-serif';ctx.fillText(flowPick?'차트 자료를 확인하고 있습니다.':'목록에서 종목을 선택하세요.',20,50);$('flow-chart-detail').textContent='실제 수신된 봉만 표시합니다.';return;}
   const ma=chartPeriods(flowChart.frame);
   drawChartLegend($('flow-legend'),ma);

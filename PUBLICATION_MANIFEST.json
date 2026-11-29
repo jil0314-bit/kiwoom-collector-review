@@ -1,10 +1,10 @@
 {
   "snapshot_date": "2026-11-29",
   "timezone": "Asia/Seoul",
-  "review_base_commit": "11787e5aa7261e55016845bb1def1e5a3666f236",
-  "scope": "Left-to-right volume profile bars with ten percent stronger opacity, preserving fifteen bins and top-three colors",
-  "source_files_byte_identical": 131,
-  "generated_exception": "Publication metadata; volume.js retains the remote interval presentation outside this scoped change",
+  "review_base_commit": "8c7e978f65466c678b558995582632860fe50443",
+  "scope": "Direct chart/list stability fixes: matched panel heights, retained rows and hover through refresh, shared legends and collapsible memos",
+  "source_files_byte_identical": 134,
+  "generated_exception": "Publication metadata; existing unrelated snapshot files are retained",
   "excluded": "Runtime data, credentials, private notes, full articles, logs, captures, backups, environments, new ZIPs",
   "files": [
     {
@@ -45,9 +45,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 4460,
-      "sha256": "10896e33d48ce6e75c8cbe2ef71678f4f02b5a89dd9f441fe443404a2c19533c",
-      "git_blob_sha": "9fa610e5ef709fd699fd148b31132cc2b6fad505"
+      "bytes": 4415,
+      "sha256": "1e7dc81ebc10cd6ca12205766f7d1408b40159e3ef38e7d83770e2feca7f9dc7",
+      "git_blob_sha": "7be131dbaa678031fc7129acb6293587a3a14726"
     },
     {
       "path": "collector/.gitignore",
@@ -174,6 +174,12 @@
       "bytes": 5242,
       "sha256": "bb5400fc81cb31909005f4d03f28310d0a88a2464ac4d2044956029d0307506b",
       "git_blob_sha": "8f540b582e1cdd78302ca250646a493546e87194"
+    },
+    {
+      "path": "collector/docs/chart_stability_20261129.md",
+      "bytes": 3758,
+      "sha256": "ee5b89f67fe6c5615192a94e6f99e8a4bbdfffa27038bae711e6565d9a7b0541",
+      "git_blob_sha": "7b10f9f4533f8d6b2cc2ba3ae54b1ba851e47644"
     },
     {
       "path": "collector/docs/common_rate_display_20261125.md",
@@ -339,9 +345,9 @@
     },
     {
       "path": "collector/release_manifest.json",
-      "bytes": 10176,
-      "sha256": "9cddfe8fe854ff783a341677884a778a61f641d48c3eee3d3c9a5046eeb48e9f",
-      "git_blob_sha": "0b4a14a4dfd4a7a64514bc4ed6f849dcf514117f"
+      "bytes": 10389,
+      "sha256": "0048adda085810e4628e55fde2a7995ae3204314ba08b717b1ba934e6577d219",
+      "git_blob_sha": "d603fa994fe04de03856e7e2dd6eb3b728676eee"
     },
     {
       "path": "collector/requirements-board-ocr.txt",
@@ -423,15 +429,21 @@
     },
     {
       "path": "collector/test_chart_profile_ui.cjs",
-      "bytes": 10809,
-      "sha256": "c4e89f079b18b7e319223ff54449e878400033b876ddcc2bedb829edfdd34a06",
-      "git_blob_sha": "ddda635f5497e4ec11b6b90b872774289fd6b310"
+      "bytes": 11609,
+      "sha256": "9f87119d90afd333a9652ab4328cd83066163d4c2fa07eb2d7fba276b104651c",
+      "git_blob_sha": "f666a42ecb4484de649c7f8cf0e986632dd67420"
     },
     {
       "path": "collector/test_chart_service.py",
       "bytes": 5003,
       "sha256": "39835af3cce21f0a0ed10acd36049469fc2fdb6de3a984ac49a1e08de6276a86",
       "git_blob_sha": "50e6f222f6396e9acae12552489225c8a462095c"
+    },
+    {
+      "path": "collector/test_chart_stability_ui.cjs",
+      "bytes": 6824,
+      "sha256": "ca57c426e36c9e96119505f05b5f0b4242abec17e0805283ac5720a9f1b95dc3",
+      "git_blob_sha": "aa28197c7ee9c0538c9b68164971afd69f59e806"
     },
     {
       "path": "collector/test_collector.py",
@@ -633,9 +645,9 @@
     },
     {
       "path": "collector/web/app.js",
-      "bytes": 37160,
-      "sha256": "a64750bd4d01eeb02713ff536cd5ccbc0d279e808abcb2d0ae11ed672ac39a2d",
-      "git_blob_sha": "a1717572c46f80e27c8f69bc69cb00fafbe832cb"
+      "bytes": 37442,
+      "sha256": "5d562eba35729e32e81efa5b637f50a1876536d1b507867eb498450368837bd8",
+      "git_blob_sha": "ffc6d6a8cb14804d5ad449bc800f0d147a6acf45"
     },
     {
       "path": "collector/web/chart-fast.js",
@@ -669,9 +681,9 @@
     },
     {
       "path": "collector/web/investors.js",
-      "bytes": 19451,
-      "sha256": "9cdfaa56e8815a2b74330318d53acb616fd4494d59337907b6ee15dbf7bbbf2f",
-      "git_blob_sha": "6461c47e417ad9408ba8033b1382e702e6c1092a"
+      "bytes": 19469,
+      "sha256": "5b1610a522144bb4ed68a81415184e465660b40a574f90c82ddf18e806e02a28",
+      "git_blob_sha": "693e15110bce8010044421d15191e1e553e440c7"
     },
     {
       "path": "collector/web/mascot.png",
@@ -753,9 +765,9 @@
     },
     {
       "path": "collector/web/stock-tools.js",
-      "bytes": 64505,
-      "sha256": "8aa262e35555acd89af3027268b3b994e8412acf6345ff89ab87a4a425e49101",
-      "git_blob_sha": "51b8e5e5b7192fd7953ed1553a9e211fbc1ecd51"
+      "bytes": 66365,
+      "sha256": "37c57cdb99455bd35cde48283f2a9a28a95bb28c668914372573c5464d8b8c56",
+      "git_blob_sha": "b5cd01e9f3d5a20fd5c081c3d05729d9d92b0a23"
     },
     {
       "path": "collector/web/style.css",
@@ -777,9 +789,9 @@
     },
     {
       "path": "collector/web/themes.js",
-      "bytes": 40666,
-      "sha256": "d71031cc6794809d51f5020cd6f6ff6be5faf139edae8ffd1b9e5bb9d31301ec",
-      "git_blob_sha": "beaff85c4733275031199cab28239fe52fb93b92"
+      "bytes": 40983,
+      "sha256": "da5ee9ccdb36fea5778914888e4d11e970e3a46b8d986ec1e61c45f3547d4636",
+      "git_blob_sha": "1196a13802cb8e42140c86b1845cb5b5685fc747"
     },
     {
       "path": "collector/web/volume-notes.js",
@@ -813,9 +825,9 @@
     },
     {
       "path": "collector/web/volume.js",
-      "bytes": 26852,
-      "sha256": "ba6931e250a79efa99b918c8611bf18301d647d39b7776170a23874cec9be8eb",
-      "git_blob_sha": "be11ad1f8435f34d64aa1cde28a0255438e39946"
+      "bytes": 27290,
+      "sha256": "61cd49821c150b41d49b5a0a4eaed3488dfcb52b7b5f81e4f12920ec129826af",
+      "git_blob_sha": "61e96ce753ce47cfda0cba52a08f57775033a2cf"
     },
     {
       "path": "collector/window.py",
