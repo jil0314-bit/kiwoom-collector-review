@@ -543,6 +543,13 @@ body.collector-page > header.collector-header{min-height:0}
 .collector-page h2 .collector-price-rate{font-size:20px}
 .collector-page h2 .collector-price-rate.is-unknown{font-size:12px}
 .collector-page .collector-title-price{font-size:12px;font-weight:500;color:#53415e}
+.collector-page .chart-profile-toggle{display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}
+.collector-page .chart-profile-toggle input{width:auto;margin:0}
+.collector-page .chart-tooltip .hover-basis{font-size:10px;color:#64748b;margin:4px 0;white-space:normal}
+.collector-page .chart-tooltip .hover-grid small{display:block;font-size:11px;font-weight:700}
+.collector-page .chart-tooltip .change-up{color:#e60012}
+.collector-page .chart-tooltip .change-down{color:#0057e7}
+.collector-page .chart-tooltip .change-flat{color:#475569}
 .collector-page .collector-name-line{flex-wrap:wrap;gap:3px 5px}
 .collector-page .collector-name-line>.stock-name-text,.collector-page .collector-name-line>.rank-stock{max-width:100%}
 .collector-page .collector-latest-memo{flex:1 1 65px}

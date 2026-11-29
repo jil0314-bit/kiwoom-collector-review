@@ -244,6 +244,7 @@ if (chartToolbar) {
       <label>영웅문 <select id="${id.hero}"><option value="">0600 자동 선택</option><option value="off">연동 끄기</option></select></label>
     </div>
     <div class="collector-chart-actions">
+      <label class="chart-profile-toggle" title="화면에 보이는 봉의 거래량을 저가~고가에 균등 배분한 추정 매물대입니다. 실제 가격별 체결량과 다를 수 있습니다."><input id="chart-volume-profile" type="checkbox" checked> 매물대</label>
       <button id="chart-reload" type="button" class="secondary" disabled>차트 다시 조회</button>
       <button id="zoom-reset" type="button" class="secondary" disabled>확대 초기화</button>
       <button id="observe-stock" type="button" disabled>＋ 관찰종목 담기</button>
@@ -264,6 +265,7 @@ function bindChartExports(readChart, reload, redraw) {
   const png = document.getElementById('chart-export-png');
   const refresh = document.getElementById('chart-reload');
   refresh.onclick = reload;
+  document.getElementById('chart-volume-profile')?.addEventListener('change', redraw);
   document.addEventListener('DOMContentLoaded', () => mountChartDrawing(readChart, redraw), {once:true});
   function download(url, name) {
     const link = document.createElement('a');
@@ -570,7 +572,59 @@ function paintChartDrawings(ctx, g, bars, shapes, preview) {
   return hits;
 }
 
+// One bitmap per visible canvas, never a growing history of charts.
+const chartBaseLayers = new WeakMap();
+function chartVolumeProfile(bars, count = 24) {
+  const valid = bars.filter(b => Number.isFinite(b.low) && b.low > 0 &&
+    Number.isFinite(b.high) && b.high >= b.low && Number.isFinite(b.volume) && b.volume > 0);
+  if (!valid.length) return null;
+  const low = Math.min(...valid.map(b => b.low)), high = Math.max(...valid.map(b => b.high));
+  if (low === high) return {bins:[{low, high, volume:valid.reduce((s,b)=>s+b.volume,0)}], total:valid.reduce((s,b)=>s+b.volume,0), skipped:bars.length-valid.length};
+  count = Math.max(1, Math.min(48, Math.floor(count) || 24));
+  const width = (high-low)/count;
+  const bins = Array.from({length:count}, (_,i)=>({low:low+i*width,high:i===count-1?high:low+(i+1)*width,volume:0}));
+  let total = 0;
+  for (const bar of valid) {
+    total += bar.volume;
+    if (bar.high === bar.low) { bins[Math.min(count-1,Math.floor((bar.low-low)/width))].volume += bar.volume; continue; }
+    for (const bin of bins) {
+      const overlap = Math.max(0, Math.min(bar.high,bin.high)-Math.max(bar.low,bin.low));
+      bin.volume += bar.volume * overlap / (bar.high-bar.low);
+    }
+  }
+  return {bins,total,skipped:bars.length-valid.length};
+}
+
+function paintChartVolumeProfile(ctx, profile, left, right, y, top, count) {
+  ctx.save();
+  ctx.font='11px "Malgun Gothic", sans-serif';ctx.textAlign='left';ctx.fillStyle='#64748b';
+  if (!profile) { ctx.fillText('매물대 · 유효 거래량 없음',left,top-8);ctx.restore();return; }
+  const max = Math.max(...profile.bins.map(b=>b.volume));
+  const peak = profile.bins.find(b=>b.volume===max);
+  for (const bin of profile.bins) {
+    if (!bin.volume) continue;
+    ctx.fillStyle=bin===peak?'rgba(202,138,4,.27)':'rgba(100,116,139,.16)';
+    ctx.fillRect(left, y(bin.high), (right-left)*.28*bin.volume/max, Math.max(1,y(bin.low)-y(bin.high)-1));
+  }
+  ctx.fillStyle='#705310';
+  const range=chartPriceFormat.format(peak.low)+'~'+chartPriceFormat.format(peak.high);
+  ctx.fillText('매물대(추정) · '+count+'봉 · 최대 '+range+'원 '+(peak.volume/profile.total*100).toFixed(1)+'%'+(profile.skipped?' · 거래량 미제공/0 제외':''),left,top-8,Math.max(0,right-left));
+  ctx.restore();
+}
+
 function paintCandles(ctx, w, h, bars, periods) {
+  const profileOn = document.getElementById('chart-volume-profile')?.checked !== false;
+  const fields = ['ts','open','high','low','close','volume',...periods.map(n=>'ma'+n)];
+  const cached = chartBaseLayers.get(ctx.canvas);
+  if (cached && cached.w===w && cached.h===h && cached.pw===ctx.canvas.width && cached.ph===ctx.canvas.height &&
+      cached.profileOn===profileOn && cached.fields.join()===fields.join() && cached.values.length===bars.length &&
+      bars.every((bar,i)=>fields.every((field,j)=>Object.is(bar[field],cached.values[i][j])))) {
+    ctx.drawImage(cached.bitmap,0,0,w,h);
+    const geometry = {...cached.geometry,bars};
+    chartDrawingLayers.get(ctx.canvas)?.(ctx,geometry);
+    return geometry;
+  }
+  chartBaseLayers.delete(ctx.canvas);
   ctx.fillStyle='#fff';
   ctx.fillRect(0,0,w,h);
   if (!bars.length) return null;
@@ -580,6 +634,8 @@ function paintCandles(ctx, w, h, bars, periods) {
   const low=Math.min(...values),high=Math.max(...values);
   const pad=(high-low)*.06||Math.max(1,high*.005),lo=low-pad,hi=high+pad;
   const x=i=>left+(i+.5)*step,y=price=>top+(hi-price)/(hi-lo)*(priceBottom-top);
+  const profile = profileOn ? chartVolumeProfile(bars) : null;
+  if (profileOn) paintChartVolumeProfile(ctx,profile,left,right,y,top,bars.length);
   ctx.font='11px "Malgun Gothic", sans-serif';
   ctx.textAlign='left';
   for(let i=0;i<=4;i++){
@@ -631,7 +687,15 @@ function paintCandles(ctx, w, h, bars, periods) {
     ctx.fillText(label,Math.max(left+half,Math.min(right-half,x(index))),h-11);
   }
   ctx.textAlign='left';
-  const geometry = {left,right,top,bottom,priceBottom,volumeHeight,dataRight:right,lo,hi,w,h,bars,step,x};
+  const geometry = {left,right,top,bottom,priceBottom,volumeHeight,dataRight:right,lo,hi,w,h,bars,step,x,profile};
+  // Cache before drawings/crosshair so erasing, dragging and inspection stay live.
+  if (ctx.canvas.width*ctx.canvas.height <= 4000000) {
+    const bitmap=cached?.bitmap || document.createElement('canvas');
+    bitmap.width=ctx.canvas.width;bitmap.height=ctx.canvas.height;
+    bitmap.getContext('2d').drawImage(ctx.canvas,0,0);
+    chartBaseLayers.set(ctx.canvas,{bitmap,w,h,pw:bitmap.width,ph:bitmap.height,profileOn,fields,
+      values:bars.map(bar=>fields.map(field=>bar[field])),geometry});
+  }
   chartDrawingLayers.get(ctx.canvas)?.(ctx, geometry);
   return geometry;
 }
@@ -714,8 +778,9 @@ function positionChartHover(box, canvas, g, bar, previous, cursorY) {
   const format = number => number == null ? '—' : chartPriceFormat.format(number);
   const rate = (number, base) => Number.isFinite(number) && Number.isFinite(base) && base > 0
     ? (number / base - 1) * 100 : null;
-  const rateText = value => value == null ? '—' : (value > 0 ? '+' : '') + value.toFixed(2) + '%';
-  const rateColor = value => value > 0 ? 'change-up' : value < 0 ? 'change-down' : 'change-flat';
+  const rateText = value => value == null ? '—' : (value < 0 && Number(Math.abs(value).toFixed(2)) > 0 ? '-' : '+') + Math.abs(value).toFixed(2) + '%';
+  const rateColor = value => value != null && Number(Math.abs(value).toFixed(2)) > 0
+    ? value > 0 ? 'change-up' : 'change-down' : 'change-flat';
   const body = rate(bar.close, bar.open), change = rate(bar.close, previous?.close);
   const node = (tag, value, className = '') => {
     const element = document.createElement(tag);
@@ -724,15 +789,20 @@ function positionChartHover(box, canvas, g, bar, previous, cursorY) {
     return element;
   };
   const grid = node('div', null, 'hover-grid');
+  for (const [name, value] of [['시가',bar.open],['고가',bar.high],['저가',bar.low],['종가',bar.close]]) {
+    const cell=node('div'), change=rate(value,previous?.close);
+    cell.append(node('span',name),node('strong',format(value)),node('small',rateText(change),rateColor(change)));
+    grid.append(cell);
+  }
   for (const [name, value, className] of [
-    ['시가', format(bar.open)], ['고가', format(bar.high)], ['저가', format(bar.low)], ['종가', format(bar.close)],
-    ['봉 등락률', rateText(body), rateColor(body)], ['직전봉 대비', rateText(change), rateColor(change)],
+    ['시가 대비 종가', rateText(body), rateColor(body)], ['직전 봉 대비 종가', rateText(change), rateColor(change)],
   ]) {
     const cell = node('div');
     cell.append(node('span', name), node('strong', value, className));
     grid.append(cell);
   }
   box.replaceChildren(node('strong', bar.ts.slice(0, 16) + ' KST', 'hover-time'),
+    node('div','가격별 등락률: 직전 봉 종가 기준'+(Number.isFinite(previous?.close)&&previous.close>0?' '+format(previous.close)+'원':' · 비교 봉 없음'),'hover-basis'),
     grid, node('div', '거래량 ' + format(bar.volume) + '주', 'hover-volume'));
   box.style.maxWidth = Math.max(0, g.w - 8) + 'px';
   box.hidden = false;

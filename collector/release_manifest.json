@@ -2,7 +2,7 @@
   "version": "2026-11-16-source-review",
   "purpose": "Source review snapshot; not a new installer release",
   "sha256": {
-    "../hero4_daily_memo.py": "cab83907b07fca9412501a21e171dd1da96196d1ea39ae320e934c6900ea6604",
+    "../hero4_daily_memo.py": "4c090662834d3b57638669f141621f2f7ac7c236f0b9738d8bff2da2f8387c82",
     "AGENTS.md": "2540a8cba639587dfd3b62dae2adf8e034f1a853a5265c30328be1afcb9712f3",
     "INVESTOR_FLOWS_SPEC.md": "572c751085f4455e979ed8ad9c8d05cb9a047590a5209d439477650271579652",
     "README.md": "230aa2df68bf2fe93f1001643b5ef8ec54bb2b2e3f2b12583d715cfe1ce12770",
@@ -47,7 +47,7 @@
     "stock_search.py": "3ad4901da1032b14e0131620cfb67d1bf42febefefa2d86d0d1b1ddcb54f8e61",
     "stock_sectors.py": "bf90d2449ef037298f88affc434e6bcc7af4de2d902f6ce5c1daa37c148aff25",
     "test_chart_data.py": "6729e33344bce98a2da832a4855d16b180d7f0a10ae72ca75095e8a9a5a5f901",
-    "test_chart_fast.cjs": "172857b227fb5aadbd8107821bf33d35f5cfc0360f5c0cb44ce758469d7ac7ba",
+    "test_chart_fast.cjs": "6a498751f471b7fc05f7e2ae015276d7540a8a901103ca94410f3fed9b811132",
     "test_chart_service.py": "39835af3cce21f0a0ed10acd36049469fc2fdb6de3a984ac49a1e08de6276a86",
     "test_collector.py": "2db95ce95109d5c5969d9ca18a7cca56ef5f0d42ab55d3a05a124846ab8c3737",
     "test_hero_link.py": "6e70daf9e0dead78cb9af57476a215e916b4503b91256c844d8c34e0d8f0a4db",
@@ -72,7 +72,7 @@
     "watchlists.py": "f9cab02a75c54749c13fa5a161ec4fb27049a3fb0824038005a04467ad682c4b",
     "web/amount-top.html": "53dd9a98d179346b8fda4a50e3ad173b7f8cda288b3aa087153c3f9e680ed3a1",
     "web/app.js": "a64750bd4d01eeb02713ff536cd5ccbc0d279e808abcb2d0ae11ed672ac39a2d",
-    "web/chart-fast.js": "cdb07923590da461b59cee58a0aa0e1060c811a7f9c2159f953fd923c7d6f2f0",
+    "web/chart-fast.js": "df5e1c16cbce06dd2b8b41a003c8c76f02d4a1e61ece512394a84956f45dcee9",
     "web/hero-reconnect.js": "04314816bafc29e81e6cf12cb97981a540d0b80d4b5329e27a8589de810abeab",
     "web/index.html": "7eacccaf62cf928158e9f5ae6eb9ac9f4eaba8c37a767fd2b6834bfe8b831136",
     "web/investors.css": "e83be3f63134466db468279b982de2e2f0c647f60e22f924b9e1fb04510503d7",
@@ -90,8 +90,8 @@
     "web/recommendations.js": "57604da70c9a3728e28b1c2700e6cfcfe89fc5f31b74a054f6fea6994211c8c2",
     "web/stock-search-add.css": "b97539040b18cd447ecd707869bb758acd514740046ee6ab2f862ff848d130d3",
     "web/stock-search-add.js": "2a6f527d842eada902a23583e66075065c241742466a746255d8494ee168974d",
-    "web/stock-tools.css": "e69222f39549c911c177d6da46d3e26cdecc82f8b531effbbdac54ca2f35646c",
-    "web/stock-tools.js": "f872f72524bb33712a258641dbc72b63a24da306043bbe17896de09efcbc2a3c",
+    "web/stock-tools.css": "63d6474ccfb3750d50c4177864c63392f639f2f63bc194c7391e6da281bf9eb3",
+    "web/stock-tools.js": "4021e0afd72e1539a12ec0fbb6784dfbb6a915a8f8a684f0b7e2b319b34c4f5c",
     "web/style.css": "e7fe367c3efbff1a26408f04f7ce80587b662242ef35f1d68653228c6da89a5f",
     "web/themes.css": "498befd1bf83d29a1a0479a3198de2b9cad508be7feae9f1b86702f94b8011a9",
     "web/themes.html": "de8cc18f29b793965c0161f713079033bb9c17446b9fefc30decc804ee8946cc",
@@ -105,6 +105,8 @@
     "window.py": "e17ac58a5138564f7608c03026b9a431e910945da79b482afa9142491f5c77c1",
     "공유사용방법.txt": "7146c53325a91095df514445e5040b6a5eaf91a27b3f317f457c4b8b57f73a90",
     "공유수집기시작.cmd": "3f0c4c2d6c3914397fbf989af7fe39f5273fed0a3024ad10a8bc792d7795ae25",
-    "market_index.py": "4e6cdee3f6d8e8e079f2dfd1689e6e8d3a7f3692b8000dd711a83aa059b37557"
+    "market_index.py": "4e6cdee3f6d8e8e079f2dfd1689e6e8d3a7f3692b8000dd711a83aa059b37557",
+    "test_chart_profile_ui.cjs": "e28176ea1f1fdaca901dbb397974d2ecbf5a4631024f7eca92bda1da4fa3518e",
+    "docs/chart_profile_20261129.md": "f11b15cefe528b14217df3e931a2dbeddb4f3a4c943b126b440d066acce3b0d9"
   }
 }

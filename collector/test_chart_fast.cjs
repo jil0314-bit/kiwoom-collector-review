@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const source=fs.readFileSync(__dirname+'/web/chart-fast.js','utf8');
-function setup(fetcher){const sandbox={window:{},location:{origin:'http://localhost'},document:{hidden:false},URL,Response,DOMException,AbortController,Date,Map,fetch:fetcher,setTimeout:(fn,ms)=>ms===350?0:setTimeout(fn,ms),clearTimeout};vm.runInNewContext(source,sandbox);return sandbox.window.collectorChartFetch;}
+function setup(fetcher,extra={}){const sandbox={window:{},location:{origin:'http://localhost'},document:{hidden:false},URL,Response,DOMException,AbortController,Date,Map,fetch:fetcher,setTimeout:(fn,ms)=>ms===350?0:setTimeout(fn,ms),clearTimeout,...extra};vm.runInNewContext(source,sandbox);return sandbox.window.collectorChartFetch;}
 const path=(code='005930',frame='minute',day='2026-10-30')=>`/api/chart?code=${code}&frame=${frame}&day=${day}&source=volume-top&live=0&fast=1&async=1`;
 const ok=p=>new Response(JSON.stringify({stock:{code:new URL(p,'http://localhost').searchParams.get('code')},bars:[{close:1}]}));
 (async()=>{
@@ -12,5 +12,21 @@ const ok=p=>new Response(JSON.stringify({stock:{code:new URL(p,'http://localhost
  let firstStarted;const started=new Promise(r=>firstStarted=r);const racing=setup(async(p,o)=>{if(p.includes('005930')){firstStarted();await new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));}return ok(p);});
  const old=racing(path()).then(()=>null,e=>e.name);await started;const newest=await(await racing(path('000660'))).json();assert.equal(await old,'AbortError');assert.equal(newest.stock.code,'000660','latest selection wins');
  let failedCalls=0;const failing=setup(async()=>{failedCalls++;return new Response('{}',{status:503});});await failing(path());await failing(path());assert.equal(failedCalls,2,'failures are not cached');
+ let session='',now=100000,sessionCalls=0;
+ const sessionStorage={getItem:()=>session,setItem:(key,value)=>session=value},extra={sessionStorage,Date:{now:()=>now}};
+ const fetcher=async p=>{sessionCalls++;return ok(p);};
+ await setup(fetcher,extra)(path());await setup(fetcher,extra)(path());assert.equal(sessionCalls,1,'navigation restores a fresh chart without another request');
+ await setup(fetcher,extra)(path().replace('source=volume-top','source=ranking'));assert.equal(sessionCalls,2,'source is isolated across navigation');
+ await setup(fetcher,extra)(path()+'&revision=2');assert.equal(sessionCalls,3,'revision is isolated');
+ now+=60000;await setup(fetcher,extra)(path());assert.equal(sessionCalls,4,'archive cache expires at 60 seconds');
+ const livePath=path().replace('live=0','live=1');await setup(fetcher,extra)(livePath);now+=10000;await setup(fetcher,extra)(livePath);assert.equal(sessionCalls,6,'live cache expires at 10 seconds');
+ await setup(fetcher,extra)(livePath,{cache:'reload'});assert.equal(sessionCalls,7,'reload bypasses restored cache');
+ const bounded=setup(fetcher,extra);for(let i=0;i<30;i++)await bounded(path(String(i).padStart(6,'0')));
+ assert.ok(JSON.parse(session).length<=6);assert.ok(session.length<=500100);
+ const callsBefore=sessionCalls;await bounded(path('000000'));assert.equal(sessionCalls,callsBefore+1,'memory cache evicts old entries');
+ const denied={...extra,sessionStorage:{getItem(){throw Error('denied');},setItem(){throw Error('quota');}}};await setup(fetcher,denied)(path());
+ session='broken JSON';await setup(fetcher,extra)(path());
+ const huge=setup(async()=>new Response(JSON.stringify({bars:[{note:'x'.repeat(500001)}]})),extra);await huge(path('999999'));assert.ok(!session.includes('999999'),'oversized charts stay out of session storage');
  console.log('PASS: cache reuse; date/code/frame isolation; refresh progress; cold polling; obsolete request cancellation; error recovery');
+ console.log('PASS: navigation cache; source/revision isolation; live/archive expiry; reload; bounded storage/memory; unavailable/corrupt storage');
 })().catch(e=>{console.error(e);process.exitCode=1;});
