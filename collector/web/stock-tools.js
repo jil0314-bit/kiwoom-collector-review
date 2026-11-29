@@ -574,13 +574,13 @@ function paintChartDrawings(ctx, g, bars, shapes, preview) {
 
 // One bitmap per visible canvas, never a growing history of charts.
 const chartBaseLayers = new WeakMap();
-function chartVolumeProfile(bars, count = 24) {
+function chartVolumeProfile(bars, count = 15) {
   const valid = bars.filter(b => Number.isFinite(b.low) && b.low > 0 &&
     Number.isFinite(b.high) && b.high >= b.low && Number.isFinite(b.volume) && b.volume > 0);
   if (!valid.length) return null;
   const low = Math.min(...valid.map(b => b.low)), high = Math.max(...valid.map(b => b.high));
   if (low === high) return {bins:[{low, high, volume:valid.reduce((s,b)=>s+b.volume,0)}], total:valid.reduce((s,b)=>s+b.volume,0), skipped:bars.length-valid.length};
-  count = Math.max(1, Math.min(48, Math.floor(count) || 24));
+  count = Math.max(1, Math.min(15, Math.floor(count) || 15));
   const width = (high-low)/count;
   const bins = Array.from({length:count}, (_,i)=>({low:low+i*width,high:i===count-1?high:low+(i+1)*width,volume:0}));
   let total = 0;
@@ -595,20 +595,26 @@ function chartVolumeProfile(bars, count = 24) {
   return {bins,total,skipped:bars.length-valid.length};
 }
 
+const chartProfileColors = ['#a16207','#7c3aed','#0f766e'];
+const chartProfileFills = ['rgba(202,138,4,.22)','rgba(124,58,237,.17)','rgba(15,118,110,.17)'];
 function paintChartVolumeProfile(ctx, profile, left, right, y, top, count) {
   ctx.save();
   ctx.font='11px "Malgun Gothic", sans-serif';ctx.textAlign='left';ctx.fillStyle='#64748b';
   if (!profile) { ctx.fillText('매물대 · 유효 거래량 없음',left,top-8);ctx.restore();return; }
   const max = Math.max(...profile.bins.map(b=>b.volume));
-  const peak = profile.bins.find(b=>b.volume===max);
+  // Equal-volume ties use ascending price, so exactly three bands are highlighted.
+  const leaders = profile.bins.filter(b=>b.volume>0).slice().sort((a,b)=>b.volume-a.volume || a.low-b.low).slice(0,3);
+  const peak = leaders[0];
   for (const bin of profile.bins) {
     if (!bin.volume) continue;
-    ctx.fillStyle=bin===peak?'rgba(202,138,4,.27)':'rgba(100,116,139,.16)';
-    ctx.fillRect(left, y(bin.high), (right-left)*.28*bin.volume/max, Math.max(1,y(bin.low)-y(bin.high)-1));
+    const rank=leaders.indexOf(bin),width=(right-left)*bin.volume/max;
+    ctx.fillStyle=rank>=0?chartProfileFills[rank]:'rgba(100,116,139,.09)';
+    // Every band ends at the latest displayed candle edge. Width still encodes volume.
+    ctx.fillRect(right-width, y(bin.high), width, Math.max(1,y(bin.low)-y(bin.high)-1));
   }
   ctx.fillStyle='#705310';
   const range=chartPriceFormat.format(peak.low)+'~'+chartPriceFormat.format(peak.high);
-  ctx.fillText('매물대(추정) · '+count+'봉 · 최대 '+range+'원 '+(peak.volume/profile.total*100).toFixed(1)+'%'+(profile.skipped?' · 거래량 미제공/0 제외':''),left,top-8,Math.max(0,right-left));
+  ctx.fillText('매물대(추정) · '+profile.bins.length+'구간 · '+count+'봉 · 최대 '+range+'원 '+(peak.volume/profile.total*100).toFixed(1)+'%'+(profile.skipped?' · 거래량 미제공/0 제외':''),left,top-8,Math.max(0,right-left));
   ctx.restore();
 }
 
@@ -900,6 +906,12 @@ function drawChartLegend(legend, periods) {
     if([20,60].includes(n))label.style.fontWeight='bold';
     return label;
   }));
+  if(periods.length && document.getElementById('chart-volume-profile')?.checked !== false){
+    chartProfileColors.forEach((color,i)=>{
+      const label=document.createElement('span');label.textContent='매물대 '+(i+1)+'위';label.style.color=color;
+      label.title='표시 구간의 추정 거래량 순위 · 나머지 구간은 회색';legend.append(label);
+    });
+  }
 }
 
 (() => {

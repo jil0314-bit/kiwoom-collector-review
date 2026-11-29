@@ -1,8 +1,8 @@
 {
   "snapshot_date": "2026-11-29",
   "timezone": "Asia/Seoul",
-  "review_base_commit": "f098a400652ac8d6b0883b7d092a4e5973b2c319",
-  "scope": "Shared estimated volume profiles, OHLC hover rates and bounded display caches across all eight tabs and six intervals",
+  "review_base_commit": "4a5ae6f717520955a4f055b7bc1808bc2f7499a2",
+  "scope": "Fifteen right-aligned volume-profile bins with distinct top-three colors across all tabs and six chart intervals",
   "source_files_byte_identical": 131,
   "generated_exception": "Publication metadata; volume.js retains the remote interval presentation outside this scoped change",
   "excluded": "Runtime data, credentials, private notes, full articles, logs, captures, backups, environments, new ZIPs",
@@ -45,9 +45,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 4295,
-      "sha256": "c99a8164535cc5fd5b23a63f9bb0aa07fe8348ea32b784ef3c940fc5ff9a4cc2",
-      "git_blob_sha": "7d9c9c045a014cb4578b62a7cf97f2e8a3f907f8"
+      "bytes": 4367,
+      "sha256": "e518fe543dc8a00d268f913fff0bbbc6542a4b87915cf134256d06cb88abe638",
+      "git_blob_sha": "d4d6b41e325657b53675e913e0be424c56c3273d"
     },
     {
       "path": "collector/.gitignore",
@@ -171,9 +171,9 @@
     },
     {
       "path": "collector/docs/chart_profile_20261129.md",
-      "bytes": 4479,
-      "sha256": "f11b15cefe528b14217df3e931a2dbeddb4f3a4c943b126b440d066acce3b0d9",
-      "git_blob_sha": "031b8b70727f78589abfb254720b824cbe816665"
+      "bytes": 5104,
+      "sha256": "e70a514f7df00743589e35f71d2ae165ff98bb034ab05e08b3aa132c6af10bf9",
+      "git_blob_sha": "dd655d4705674c64328405566fdc5f4d0552bf31"
     },
     {
       "path": "collector/docs/common_rate_display_20261125.md",
@@ -340,8 +340,8 @@
     {
       "path": "collector/release_manifest.json",
       "bytes": 10176,
-      "sha256": "25f49c26fdfde0a0e579fa51fe309466e5da7083e4c9d40a451438c7907b57f5",
-      "git_blob_sha": "63c4d9a31029574d371de12e97d7c3f20dc623a8"
+      "sha256": "7b2426bfa2d1e092674250d40a760bec49d192e473a16991048a47e14b91d6e1",
+      "git_blob_sha": "9b98f0fd9d75ccf4f2d65698a3f7ce2e81537bff"
     },
     {
       "path": "collector/requirements-board-ocr.txt",
@@ -423,9 +423,9 @@
     },
     {
       "path": "collector/test_chart_profile_ui.cjs",
-      "bytes": 9238,
-      "sha256": "e28176ea1f1fdaca901dbb397974d2ecbf5a4631024f7eca92bda1da4fa3518e",
-      "git_blob_sha": "b8ff9804188a8a530e38a538d4266569b91b52e6"
+      "bytes": 10700,
+      "sha256": "0756d79c4509872cdc5e29da9118f4a2e556826f7d19df91371e5fef5d5f1625",
+      "git_blob_sha": "73b04638122da939afdb2c74c0a12861381458c6"
     },
     {
       "path": "collector/test_chart_service.py",
@@ -753,9 +753,9 @@
     },
     {
       "path": "collector/web/stock-tools.js",
-      "bytes": 63632,
-      "sha256": "4021e0afd72e1539a12ec0fbb6784dfbb6a915a8f8a684f0b7e2b319b34c4f5c",
-      "git_blob_sha": "0d1d747f68016bce19af988348f4535f760a01e3"
+      "bytes": 64516,
+      "sha256": "4bf9557a434989334d7aa41ce7ed6168104ef81e177f8ea0613c7dddbdf1e8f4",
+      "git_blob_sha": "785cba3a1de12fab342f83d8f0a6e43afd3caaa4"
     },
     {
       "path": "collector/web/style.css",

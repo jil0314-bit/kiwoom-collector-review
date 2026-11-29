@@ -37,7 +37,19 @@ const frames=['minute','minute3','minute5','day','week','month'];
     else{rankRecord=data;rankCode=data.stock.code;rankDay=data.day;}
     fixturePaint();
    },{type,period});
-   assert.deepEqual(await page.evaluate(()=>({count:fixtureGeometry().bars.length,bins:fixtureGeometry().profile.bins.length,total:fixtureGeometry().profile.total})),{count:60,bins:24,total:10170});
+   assert.deepEqual(await page.evaluate(()=>({count:fixtureGeometry().bars.length,bins:fixtureGeometry().profile.bins.length,total:fixtureGeometry().profile.total})),{count:60,bins:15,total:10170});
+   assert.equal(await page.locator('#legend,#flow-legend,#rank-legend').filter({hasText:'매물대 3위'}).count(),1);
+   const bands=await page.evaluate(()=>{
+    const g=fixtureGeometry(),rects=[];
+    const spy={save(){},restore(){},fillText(){},fillRect(x,y,w,h){rects.push({x,w,color:this.fillStyle});}};
+    paintChartVolumeProfile(spy,g.profile,g.left,g.right,p=>p,g.top,g.bars.length);
+    return {rects,left:g.left,right:g.right};
+   });
+   assert.equal(bands.rects.length,15);
+   for(const b of bands.rects)assert.ok(Math.abs(b.x+b.w-bands.right)<1e-8,'all bands reach latest displayed edge');
+   assert.ok(bands.rects.some(b=>Math.abs(b.x-bands.left)<1e-8),'largest band spans full chart width');
+   assert.equal(new Set(bands.rects.map(b=>b.color)).size,4,'three rank colors and neutral gray');
+   for(const color of ['rgba(202,138,4,.22)','rgba(124,58,237,.17)','rgba(15,118,110,.17)'])assert.equal(bands.rects.filter(b=>b.color===color).length,1);
    await canvas.scrollIntoViewIfNeeded();const box=await canvas.boundingBox();
    const target=await page.evaluate(()=>{const g=fixtureGeometry();return {x:g.x(20),y:(g.top+g.priceBottom)/2};});
    const before=requests;await page.mouse.move(box.x+target.x,box.y+target.y);await page.waitForTimeout(45);
@@ -56,9 +68,13 @@ const frames=['minute','minute3','minute5','day','week','month'];
    const flat=chartVolumeProfile([{low:100,high:100,volume:50},{low:100,high:100,volume:75}]);
    const split=chartVolumeProfile([{low:10,high:20,volume:100},{low:20,high:20,volume:50}],2);
    const invalid=chartVolumeProfile([{low:10,high:20,volume:null},{low:10,high:20,volume:0},{low:20,high:10,volume:1}]);
-   return {flat,split,invalid};
+   const rects=[],spy={save(){},restore(){},fillText(){},fillRect(x,y,w,h){rects.push({x,w,color:this.fillStyle});}};
+   paintChartVolumeProfile(spy,{bins:[{low:10,high:11,volume:20},{low:11,high:12,volume:40},{low:12,high:13,volume:10},{low:13,high:14,volume:30}],total:100},0,100,p=>p,0,4);
+   return {flat,split,invalid,rects};
   });
   assert.equal(math.flat.total,125);assert.equal(math.flat.bins.length,1);assert.equal(math.split.bins[0].volume,50);assert.equal(math.split.bins[1].volume,100);assert.equal(math.invalid,null);
+  assert.deepEqual(math.rects.map(b=>b.w),[50,100,25,75]);
+  assert.deepEqual(math.rects.map(b=>b.color),['rgba(15,118,110,.17)','rgba(202,138,4,.22)','rgba(100,116,139,.09)','rgba(124,58,237,.17)']);
   await page.locator('#chart-volume-profile').uncheck();assert.equal(await page.evaluate(()=>fixtureGeometry().profile),null);
   await page.locator('#chart-volume-profile').check();
   // Snapshot must invalidate on in-place data edits as well as newly fetched arrays.
